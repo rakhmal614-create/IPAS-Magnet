@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Energi: Magnet & Listrik — Gamifikasi IPAS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Navigation / HUD -->
+    <header class="hud-bar">
+      <div class="hud-brand" id="btn-home" role="button" tabindex="0" title="Kembali ke Peta Misi">
+        <span class="brand-badge">⚡🧲</span>
+        <div>
+          <h1>Petualangan Energi</h1>
+          <small>IPAS • Magnet &amp; Listrik</small>
+        </div>
+      </div>
+
+      <div class="hud-stats" id="hud-stats">
+        <div class="stat-pill player-pill" id="btn-profile" role="button" tabindex="0" title="Ubah Profil Petualang">
+          <span id="hud-avatar">🧑‍🔬</span>
+          <span id="hud-name">Ilmuwan Cilik</span>
+        </div>
+        <div class="stat-pill level-pill" title="Level Ilmuwan">
+          <span>🏅</span>
+          <span id="hud-level">Lv. 1</span>
+        </div>
+        <div class="xp-wrapper" title="Poin Pengalaman (XP)">
+          <div class="xp-label">
+            <span>XP: <strong id="hud-xp">0</strong></span>
+            <span id="hud-next-xp">/ 150</span>
+          </div>
+          <div class="xp-bar"><div class="xp-fill" id="hud-xp-fill"></div></div>
+        </div>
+        <div class="stat-pill star-pill" title="Total Bintang">
+          <span>⭐</span>
+          <span id="hud-stars">0/15</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="icon-btn" id="btn-handbook" title="Buku Saku Materi">📖 Materi</button>
+        <button class="icon-btn" id="btn-badges" title="Lemari Lencana">🏆 Lencana</button>
+        <button class="icon-btn sound-btn" id="btn-sound" title="Suara Efek">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-container">
+      <!-- VIEW 1: WELCOME / PROFILE SETUP -->
+      <section id="view-welcome" class="view active">
+        <div class="welcome-card">
+          <div class="welcome-hero">
+            <div class="hero-icons">
+              <span class="float-icon">🧲</span>
+              <span class="float-icon delay-1">⚡</span>
+              <span class="float-icon delay-2">💡</span>
+            </div>
+            <h2>Selamat Datang di Lab Petualangan Energi!</h2>
+            <p>Pelajari keajaiban <strong>Magnet &amp; Listrik</strong> lewat simulasi lab seru, eksperimen interaktif, dan tantangan kuis untuk menjadi <em>Profesor Energi</em>!</p>
+          </div>
+
+          <div class="profile-setup">
+            <label for="input-player-name">Nama Ilmuwan Cilik:</label>
+            <input type="text" id="input-player-name" maxlength="20" placeholder="Masukkan namamu (mis. Raka)" />
+
+            <label>Pilih Avatar Petualang:</label>
+            <div class="avatar-grid" id="avatar-grid">
+              <button type="button" class="avatar-opt selected" data-avatar="🧑‍🔬">🧑‍🔬<span>Prof. Kiki</span></button>
+              <button type="button" class="avatar-opt" data-avatar="⚡">⚡<span>Kapten Volt</span></button>
+              <button type="button" class="avatar-opt" data-avatar="🧲">🧲<span>Dr. Kutub</span></button>
+              <button type="button" class="avatar-opt" data-avatar="🚀">🚀<span>Astro Raka</span></button>
+            </div>
+
+            <button class="btn-primary btn-lg" id="btn-start-adventure">Mulai Petualangan! 🚀</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MISSION MAP -->
+      <section id="view-map" class="view">
+        <div class="map-header">
+          <div>
+            <h2>Peta Misi IPAS: Magnet &amp; Listrik</h2>
+            <p>Selesaikan setiap zona eksperimen untuk mengumpulkan ⭐ bintang, XP, dan membuka lencana ilmuwan!</p>
+          </div>
+          <div class="overall-progress-card">
+            <span>Progres Petualangan</span>
+            <strong id="map-progress-pct">0%</strong>
+          </div>
+        </div>
+
+        <div class="mission-grid" id="mission-grid">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </section>
+
+      <!-- VIEW 3: ZONA 1 - PULAU MAGNET -->
+      <section id="view-zone-1" class="view zone-view">
+        <div class="zone-topbar">
+          <button class="btn-back" data-nav="map">⬅ Peta Misi</button>
+          <div class="zone-title">
+            <span class="zone-chip">Zona 1</span>
+            <h2>Pulau Magnet: Sifat &amp; Medan Magnet</h2>
+          </div>
+          <div class="zone-tabs">
+            <button class="tab-btn active" data-zone="1" data-tab="learn">1. Konsep</button>
+            <button class="tab-btn" data-zone="1" data-tab="sort">2. Lab Sortir Benda</button>
+            <button class="tab-btn" data-zone="1" data-tab="poles">3. Lab Kutub &amp; Medan</button>
+          </div>
+        </div>
+
+        <!-- Tab 1.1: Konsep -->
+        <div class="tab-panel active" id="zone-1-learn">
+          <div class="concept-grid">
+            <article class="concept-card">
+              <div class="concept-emoji">🧲</div>
+              <h3>Apa itu Magnet?</h3>
+              <p>Magnet adalah benda yang memiliki kemampuan menarik benda-benda tertentu yang terbuat dari logam khusus seperti <strong>besi, baja, nikel, dan kobalt</strong> (disebut benda <em>feromagnetik</em>).</p>
+            </article>
+            <article class="concept-card">
+              <div class="concept-emoji">🧭</div>
+              <h3>Dua Kutub Magnet</h3>
+              <p>Setiap magnet selalu memiliki dua kutub: <strong>Kutub Utara (U/N)</strong> dan <strong>Kutub Selatan (S)</strong>. Gaya tarik magnet paling kuat berada di bagian ujung/kutubnya.</p>
+            </article>
+            <article class="concept-card">
+              <div class="concept-emoji">🔄</div>
+              <h3>Interaksi Kutub</h3>
+              <p><strong>Kutub senama</strong> (U–U atau S–S) akan <strong>tolak-menolak</strong>. <strong>Kutub tidak senama</strong> (U–S) akan <strong>tarik-menarik</strong>.</p>
+            </article>
+            <article class="concept-card">
+              <div class="concept-emoji">🌀</div>
+              <h3>Medan Magnet</h3>
+              <p>Ruang di sekitar magnet yang masih dipengaruhi gaya magnet disebut <strong>medan magnet</strong>. Gaya magnet dapat menembus penghalang tipis non-magnetis seperti kertas atau kaca.</p>
+            </article>
+          </div>
+          <div class="zone-cta">
+            <button class="btn-primary" onclick="window.IPASApp.switchTab(1, 'sort')">Lanjut ke Lab Sortir Benda ➡</button>
+          </div>
+        </div>
+
+        <!-- Tab 1.2: Lab Sortir Magnetis vs Non-Magnetis -->
+        <div class="tab-panel" id="zone-1-sort">
+          <div class="lab-box">
+            <div class="lab-header">
+              <div>
+                <h3>🔍 Tantangan Sortir: Magnetis vs Non-Magnetis</h3>
+                <p>Uji setiap benda! Klik tombol pilihan untuk menentukan apakah benda ditarik magnet atau tidak.</p>
+              </div>
+              <div class="lab-scoreboard">
+                <span>Soal: <strong id="sort-progress">1/8</strong></span>
+                <span>Skor: <strong id="sort-score">0</strong></span>
+                <span>Combo: <strong id="sort-combo">0x</strong></span>
+              </div>
+            </div>
+
+            <div class="sort-arena" id="sort-arena">
+              <div class="magnet-tester">
+                <div class="magnet-bar-visual">
+                  <span class="pole-n">U</span>
+                  <span class="pole-s">S</span>
+                </div>
+                <div class="test-item-stage" id="sort-item-stage">
+                  <div class="item-emoji" id="sort-item-emoji">📎</div>
+                  <h4 id="sort-item-name">Penjepit Kertas Besi</h4>
+                  <p id="sort-item-hint">Terbuat dari kawat besi berlapis tipis</p>
+                </div>
+              </div>
+
+              <div class="sort-buttons">
+                <button class="btn-choice magnetis" id="btn-choose-magnetis">🧲 Magnetis (Ditarik)</button>
+                <button class="btn-choice non-magnetis" id="btn-choose-nonmagnetis">🚫 Non-Magnetis (Tidak Ditarik)</button>
+              </div>
+              <div class="feedback-banner" id="sort-feedback"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 1.3: Lab Kutub & Medan Magnet -->
+        <div class="tab-panel" id="zone-1-poles">
+          <div class="lab-box">
+            <div class="lab-header">
+              <div>
+                <h3>🧭 Simulator Kutub &amp; Garis Medan Magnet</h3>
+                <p>Balik kutub magnet kiri atau kanan, geser jaraknya, dan amati apakah magnet tarik-menarik atau tolak-menolak!</p>
+              </div>
+              <div class="mission-pill" id="pole-mission-status">Misi: Coba semua kombinasi kutub (0/3)</div>
+            </div>
+
+            <div class="canvas-wrapper">
+              <canvas id="magnet-canvas" width="760" height="300"></canvas>
+            </div>
+
+            <div class="controls-row">
+              <button class="btn-secondary" id="btn-flip-left">🔄 Balik Magnet Kiri</button>
+              <div class="slider-group">
+                <label for="slider-magnet-dist">Jarak Magnet:</label>
+                <input type="range" id="slider-magnet-dist" min="90" max="280" value="180" />
+              </div>
+              <button class="btn-secondary" id="btn-flip-right">🔄 Balik Magnet Kanan</button>
+            </div>
+            <div class="pole-readout" id="pole-readout">
+              Interaksi: <strong>Tarik-Menarik!</strong> (Kutub S bertemu Kutub U)
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: ZONA 2 - LEMBAH ARUS -->
+      <section id="view-zone-2" class="view zone-view">
+        <div class="zone-topbar">
+          <button class="btn-back" data-nav="map">⬅ Peta Misi</button>
+          <div class="zone-title">
+            <span class="zone-chip">Zona 2</span>
+            <h2>Lembah Arus: Listrik Statis, Konduktor &amp; Isolator</h2>
+          </div>
+          <div class="zone-tabs">
+            <button class="tab-btn active" data-zone="2" data-tab="learn">1. Konsep</button>
+            <button class="tab-btn" data-zone="2" data-tab="static">2. Lab Listrik Statis</button>
+            <button class="tab-btn" data-zone="2" data-tab="conductor">3. Lab Konduktor &amp; Isolator</button>
+          </div>
+        </div>
+
+        <div class="tab-panel active" id="zone-2-learn">
+          <div class="concept-grid">
+            <article class="concept-card">
+              <div class="concept-emoji">🎈</div>
+              <h3>Listrik Statis</h3>
+              <p>Listrik statis terjadi akibat penumpukan muatan listrik sementara pada permukaan benda, misalnya saat penggaris plastik atau balon digosokkan ke rambut/kain wol lalu dapat menarik potongan kertas.</p>
+            </article>
+            <article class="concept-card">
+              <div class="concept-emoji">🔋</div>
+              <h3>Listrik Dinamis</h3>
+              <p>Listrik dinamis adalah muatan listrik (elektron) yang <strong>mengalir terus-menerus</strong> dalam suatu rangkaian tertutup dari sumber listrik seperti baterai, aki, atau generator pembangkit.</p>
+            </article>
+            <article class="concept-card">
+              <div class="concept-emoji">🔌</div>
+              <h3>Konduktor Listrik</h3>
+              <p>Bahan yang <strong>dapat menghantarkan arus listrik</strong> dengan baik, contohnya tembaga, besi, aluminium, perak, dan emas. Bagian dalam kabel terbuat dari tembaga.</p>
+            </article>
+            <article class="concept-card">
+              <div class="concept-emoji">🧤</div>
+              <h3>Isolator Listrik</h3>
+              <p>Bahan yang <strong>tidak dapat menghantarkan listrik</strong>, seperti karet, plastik, kayu kering, dan kaca. Isolator membungkus kabel agar kita aman dari sengatan listrik.</p>
+            </article>
+          </div>
+          <div class="zone-cta">
+            <button class="btn-primary" onclick="window.IPASApp.switchTab(2, 'static')">Coba Lab Listrik Statis ➡</button>
+          </div>
+        </div>
+
+        <!-- Tab 2.2: Lab Listrik Statis -->
+        <div class="tab-panel" id="zone-2-static">
+          <div class="lab-box">
+            <div class="lab-header">
+              <div>
+                <h3>🎈 Eksperimen Listrik Statis: Balon &amp; Sobekan Kertas</h3>
+                <p>Klik tombol <strong>Gosok Balon ke Kain Wol</strong> berulang kali hingga muatan elektron terkumpul, lalu dekatkan ke sobekan kertas!</p>
+              </div>
+              <div class="mission-pill" id="static-status">Muatan Balon: 0%</div>
+            </div>
+
+            <div class="static-stage">
+              <div class="wool-cloth" id="wool-cloth">
+                <span>🧶</span>
+                <small>Kain Wol (+)</small>
+              </div>
+              <div class="balloon-box" id="balloon-box">
+                <div class="balloon" id="static-balloon">🎈</div>
+                <div class="charge-badges" id="balloon-charges">Netral</div>
+              </div>
+              <div class="paper-scraps" id="paper-scraps">
+                <div class="scrap" data-idx="0">📄</div>
+                <div class="scrap" data-idx="1">📄</div>
+                <div class="scrap" data-idx="2">📄</div>
+                <div class="scrap" data-idx="3">📄</div>
+                <div class="scrap" data-idx="4">📄</div>
+              </div>
+            </div>
+
+            <div class="controls-row">
+              <button class="btn-secondary" id="btn-rub-balloon">✋ Gosok Balon ke Wol (+Muatan)</button>
+              <button class="btn-primary" id="btn-attract-paper">✨ Dekatkan Balon ke Kertas!</button>
+              <button class="btn-outline" id="btn-reset-static">↺ Reset</button>
+            </div>
+            <div class="feedback-banner" id="static-feedback"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2.3: Lab Konduktor & Isolator -->
+        <div class="tab-panel" id="zone-2-conductor">
+          <div class="lab-box">
+            <div class="lab-header">
+              <div>
+                <h3>💡 Penguji Konduktor &amp; Isolator</h3>
+                <p>Pilih benda untuk dipasang ke celah rangkaian listrik. Amati nyala lampu, lalu klasifikasikan bendanya!</p>
+              </div>
+              <div class="lab-scoreboard">
+                <span>Teruji: <strong id="cond-tested-count">0/6</strong></span>
+              </div>
+            </div>
+
+            <div class="conductor-arena">
+              <div class="conductor-circuit">
+                <canvas id="conductor-canvas" width="520" height="220"></canvas>
+              </div>
+              <div class="conductor-controls">
+                <p><strong>1. Pilih Benda Uji:</strong></p>
+                <div class="material-picker" id="material-picker"></div>
+                <div class="feedback-banner" id="conductor-feedback">Pilih salah satu bahan di atas untuk menguji aliran listrik.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: ZONA 3 - KOTA SIRKUIT -->
+      <section id="view-zone-3" class="view zone-view">
+        <div class="zone-topbar">
+          <button class="btn-back" data-nav="map">⬅ Peta Misi</button>
+          <div class="zone-title">
+            <span class="zone-chip">Zona 3</span>
+            <h2>Kota Sirkuit: Rangkaian Seri &amp; Paralel</h2>
+          </div>
+          <div class="zone-tabs">
+            <button class="tab-btn active" data-zone="3" data-tab="learn">1. Konsep</button>
+            <button class="tab-btn" data-zone="3" data-tab="sim">2. Simulator Sirkuit</button>
+          </div>
+        </div>
+
+        <div class="tab-panel active" id="zone-3-learn">
+          <div class="concept-grid">
+            <article class="concept-card">
+              <div class="concept-emoji">〰️</div>
+              <h3>Rangkaian Seri</h3>
+              <p>Komponen disusun <strong>berderet dalam satu jalur</strong> tanpa cabang. Kelebihannya hemat kabel, tetapi nyala lampu lebih redup dan jika satu lampu putus/dimatikan, semua lampu ikut padam.</p>
+            </article>
+            <article class="concept-card">
+              <div class="concept-emoji">🔀</div>
+              <h3>Rangkaian Paralel</h3>
+              <p>Komponen disusun <strong>bercabang-cabang</strong>. Nyala lampu lebih terang karena mendapat tegangan penuh, dan jika satu lampu dimatikan, lampu di cabang lain <strong>tetap menyala</strong>! Dipakai di instalasi listrik rumah.</p>
+            </article>
+            <article class="concept-card">
+              <div class="concept-emoji">🎚️</div>
+              <h3>Fungsi Sakelar</h3>
+              <p>Sakelar berfungsi untuk <strong>menyambung</strong> (rangkaian tertutup → lampu menyala) dan <strong>memutus</strong> (rangkaian terbuka → lampu padam) arus listrik.</p>
+            </article>
+            <article class="concept-card">
+              <div class="concept-emoji">🌱</div>
+              <h3>Hemat Energi Listrik</h3>
+              <p>Matikan lampu dan peralatan elektronik saat tidak digunakan, gunakan lampu LED hemat energi, dan manfaatkan cahaya matahari di siang hari.</p>
+            </article>
+          </div>
+          <div class="zone-cta">
+            <button class="btn-primary" onclick="window.IPASApp.switchTab(3, 'sim')">Buka Simulator Rangkaian ➡</button>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="zone-3-sim">
+          <div class="lab-box">
+            <div class="lab-header">
+              <div>
+                <h3>🔌 Simulator Rangkaian Listrik &amp; Misi Insinyur</h3>
+                <p id="circuit-mission-text">Misi 1/3: Rakit rangkaian <strong>Paralel</strong> di mana Lampu 1 menyala terang dan Lampu 2 padam!</p>
+              </div>
+              <div class="mission-pill" id="circuit-mission-badge">Misi 1 / 3</div>
+            </div>
+
+            <div class="circuit-workspace">
+              <div class="canvas-wrapper">
+                <canvas id="circuit-canvas" width="660" height="310"></canvas>
+              </div>
+
+              <div class="circuit-panel">
+                <div class="panel-group">
+                  <label>Jenis Rangkaian:</label>
+                  <div class="btn-group">
+                    <button class="btn-toggle active" id="mode-series">Seri (1 Jalur)</button>
+                    <button class="btn-toggle" id="mode-parallel">Paralel (Bercabang)</button>
+                  </div>
+                </div>
+
+                <div class="panel-group">
+                  <label>Kontrol Sakelar &amp; Lampu:</label>
+                  <div class="switch-list">
+                    <button class="btn-switch on" id="sw-main">Sakelar Utama: ON</button>
+                    <button class="btn-switch on" id="sw-l1">Lampu 1: Terpasang</button>
+                    <button class="btn-switch on" id="sw-l2">Lampu 2: Terpasang</button>
+                  </div>
+                </div>
+
+                <div class="panel-group">
+                  <label>Tegangan Baterai: <strong id="circuit-volt-label">3.0 V (2 Baterai)</strong></label>
+                  <input type="range" id="slider-circuit-batt" min="1" max="3" value="2" />
+                </div>
+
+                <button class="btn-primary" id="btn-check-circuit">✅ Periksa Misi Insinyur</button>
+                <div class="feedback-banner" id="circuit-feedback"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: ZONA 4 - BENTENG ELEKTROMAGNET -->
+      <section id="view-zone-4" class="view zone-view">
+        <div class="zone-topbar">
+          <button class="btn-back" data-nav="map">⬅ Peta Misi</button>
+          <div class="zone-title">
+            <span class="zone-chip">Zona 4</span>
+            <h2>Benteng Elektromagnet &amp; Pembangkit Listrik</h2>
+          </div>
+          <div class="zone-tabs">
+            <button class="tab-btn active" data-zone="4" data-tab="learn">1. Konsep</button>
+            <button class="tab-btn" data-zone="4" data-tab="emag">2. Lab Elektromagnet</button>
+          </div>
+        </div>
+
+        <div class="tab-panel active" id="zone-4-learn">
+          <div class="concept-grid">
+            <article class="concept-card">
+              <div class="concept-emoji">🌀</div>
+              <h3>3 Cara Membuat Magnet</h3>
+              <p>1) <strong>Menggosok</strong> besi dengan magnet searah.<br/>2) <strong>Induksi</strong> (mendekatkan besi ke magnet).<br/>3) <strong>Elektromagnet</strong> (mengalirkan arus listrik melalui lilitan kawat pada besi).</p>
+            </article>
+            <article class="concept-card">
+              <div class="concept-emoji">⚙️</div>
+              <h3>Kekuatan Elektromagnet</h3>
+              <p>Gaya tarik elektromagnet bersifat sementara (hilang jika arus diputus) dan semakin kuat jika <strong>jumlah lilitan kawat diperbanyak</strong> atau <strong>tegangan baterai ditambah</strong>.</p>
+            </article>
+            <article class="concept-card">
+              <div class="concept-emoji">🏭</div>
+              <h3>Magnet &amp; Listrik di Sekitar Kita</h3>
+              <p>Bel listrik, speaker, motor listrik, dinamo sepeda, pintu kulkas, hingga kereta cepat Maglev dan turbin generator PLTA/PLTB memanfaatkan hubungan magnet dan listrik!</p>
+            </article>
+            <article class="concept-card">
+              <div class="concept-emoji">☀️</div>
+              <h3>Energi Terbarukan</h3>
+              <p>Energi listrik dapat dibangkitkan secara ramah lingkungan melalui PLTA (air), PLTB (angin), dan PLTS (panel surya cahaya matahari).</p>
+            </article>
+          </div>
+          <div class="zone-cta">
+            <button class="btn-primary" onclick="window.IPASApp.switchTab(4, 'emag')">Masuk Lab Elektromagnet ➡</button>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="zone-4-emag">
+          <div class="lab-box">
+            <div class="lab-header">
+              <div>
+                <h3>🧲⚡ Lab Rakit Elektromagnet</h3>
+                <p id="emag-mission-text">Misi 1/3: Atur lilitan kawat &amp; baterai agar elektromagnet mengangkat <strong>tepat 6 klip kertas</strong>!</p>
+              </div>
+              <div class="mission-pill" id="emag-mission-badge">Misi 1 / 3</div>
+            </div>
+
+            <div class="circuit-workspace">
+              <div class="canvas-wrapper">
+                <canvas id="emag-canvas" width="600" height="300"></canvas>
+              </div>
+
+              <div class="circuit-panel">
+                <div class="panel-group">
+                  <label>Jumlah Lilitan Kawat: <strong id="emag-turns-val">10 lilitan</strong></label>
+                  <input type="range" id="slider-emag-turns" min="5" max="30" step="5" value="10" />
+                </div>
+
+                <div class="panel-group">
+                  <label>Jumlah Baterai: <strong id="emag-batt-val">1 baterai (1.5 V)</strong></label>
+                  <input type="range" id="slider-emag-batt" min="1" max="3" step="1" value="1" />
+                </div>
+
+                <div class="panel-group">
+                  <button class="btn-switch on" id="btn-emag-power">⚡ Arus Listrik: MENYALA</button>
+                </div>
+
+                <div class="emag-result-box">
+                  Klip Terangkat: <strong id="emag-clips-lifted">2</strong> klip
+                </div>
+
+                <button class="btn-primary" id="btn-check-emag">✅ Uji &amp; Selesaikan Misi</button>
+                <div class="feedback-banner" id="emag-feedback"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: BOSS ARENA - KUIS PETIR -->
+      <section id="view-quiz" class="view zone-view">
+        <div class="zone-topbar">
+          <button class="btn-back" data-nav="map">⬅ Peta Misi</button>
+          <div class="zone-title">
+            <span class="zone-chip boss">Boss Arena</span>
+            <h2>Kuis Petir: Uji Gelar Profesor Energi!</h2>
+          </div>
+          <div class="quiz-hud">
+            <span id="quiz-lives">❤️❤️❤️</span>
+            <span id="quiz-qnum">Soal 1/10</span>
+            <span id="quiz-score-pill">Skor: 0</span>
+          </div>
+        </div>
+
+        <div class="quiz-container" id="quiz-container">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL: BUKU SAKU MATERI -->
+    <div class="modal-backdrop" id="modal-handbook" aria-hidden="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>📖 Buku Saku Ilmuwan: Magnet &amp; Listrik</h3>
+          <button class="modal-close" data-close="modal-handbook">✕</button>
+        </div>
+        <div class="modal-body handbook-body">
+          <div class="handbook-section">
+            <h4>1. Sifat-Sifat Magnet</h4>
+            <ul>
+              <li>Menarik benda feromagnetik (besi, baja, nikel, kobalt).</li>
+              <li>Memiliki 2 kutub: Utara (U) dan Selatan (S).</li>
+              <li>Kutub senama tolak-menolak; kutub berbeda tarik-menarik.</li>
+              <li>Gaya tarik terkuat di ujung kutub dan dapat menembus benda tipis.</li>
+            </ul>
+          </div>
+          <div class="handbook-section">
+            <h4>2. Cara Membuat &amp; Menghilangkan Magnet</h4>
+            <ul>
+              <li><strong>Membuat:</strong> Menggosok searah, Induksi, dan Elektromagnet (dialiri listrik searah).</li>
+              <li><strong>Menghilangkan sifat magnet:</strong> Dibakar/dipanaskan, dipukul-pukul keras, atau dialiri arus bolak-balik (AC).</li>
+            </ul>
+          </div>
+          <div class="handbook-section">
+            <h4>3. Listrik Statis &amp; Dinamis</h4>
+            <ul>
+              <li><strong>Listrik Statis:</strong> Muatan diam sementara akibat gesekan (mis. penggaris/balon digosok rambut).</li>
+              <li><strong>Listrik Dinamis:</strong> Arus listrik mengalir dalam rangkaian tertutup.</li>
+              <li><strong>Konduktor:</strong> Penghantar listrik baik (tembaga, besi, aluminium, air garam).</li>
+              <li><strong>Isolator:</strong> Penghambat listrik (karet, plastik, kayu kering, kaca).</li>
+            </ul>
+          </div>
+          <div class="handbook-section">
+            <h4>4. Rangkaian Seri vs Paralel</h4>
+            <ul>
+              <li><strong>Seri:</strong> Satu jalur berderet, kabel hemat, nyala redup, 1 padam → semua padam.</li>
+              <li><strong>Paralel:</strong> Bercabang, nyala lebih terang, 1 padam → cabang lain tetap menyala.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: LEMARI LENCANA -->
+    <div class="modal-backdrop" id="modal-badges" aria-hidden="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3>🏆 Lemari Lencana &amp; Statistik</h3>
+          <button class="modal-close" data-close="modal-badges">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="badge-grid" id="badge-grid"></div>
+          <div class="modal-footer-actions">
+            <button class="btn-danger-outline" id="btn-reset-progress">🗑️ Reset Progres Bermain</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/simulations.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
